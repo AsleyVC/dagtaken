@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer
+
+android {
+    namespace 'be.vancauter.dagtaken'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'be.vancauter.dagtaken'
+        minSdk 31
+        targetSdk 34
+        versionCode runNumber
+        versionName "1.0.${runNumber}"
+    }
+
+    signingConfigs {
+        release {
+            // Vaste sleutel, zodat elke nieuwe versie gewoon over de oude heen installeert.
+            storeFile file('dagtaken.keystore')
+            storePassword 'dagtaken'
+            keyAlias 'dagtaken'
+            keyPassword 'dagtaken'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+        debug {
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}

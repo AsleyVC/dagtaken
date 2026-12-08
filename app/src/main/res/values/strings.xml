@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dagtaken</string>
+    <string name="widget_description">Taken uit je Obsidian daily note van vandaag, om af te vinken</string>
+    <string name="intro">Toont de taken (- [ ]) uit je daily note van vandaag als afvinklijst op je startscherm. Een vinkje wordt meteen in de note zelf opgeslagen.</string>
+    <string name="howto">Widget toevoegen: druk lang op een lege plek op je startscherm, kies Widgets en zoek Dagtaken.\n\nTik op een taak om ze af te vinken. Tik op de datum bovenaan om de note in Obsidian te openen. De pijl rechtsboven vernieuwt de lijst meteen.\n\nLet op: wijzigingen van je laptop komen pas binnen als Obsidian op je telefoon gesynchroniseerd heeft.</string>
+</resources>

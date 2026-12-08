@@ -1,0 +1,160 @@
+package be.vancauter.dagtaken;
+
+import android.app.Activity;
+import android.appwidget.AppWidgetManager;
+import android.content.Intent;
+import android.content.UriPermission;
+import android.net.Uri;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.TextView;
+
+/** Instellingenscherm: vault-map kiezen, map en datumformaat van de daily notes, testen. */
+public class MainActivity extends Activity {
+    private static final int REQ_TREE = 1;
+
+    private int widgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
+    private Uri tree;
+    private String autoVaultName = "";
+
+    private TextView vaultLabel;
+    private TextView status;
+    private EditText folder;
+    private EditText format;
+    private EditText vault;
+    private CheckBox showDone;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        Bundle extras = getIntent().getExtras();
+        if (extras != null) {
+            widgetId = extras.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
+        }
+
+        vaultLabel = findViewById(R.id.vault_label);
+        status = findViewById(R.id.status);
+        folder = findViewById(R.id.folder);
+        format = findViewById(R.id.format);
+        vault = findViewById(R.id.vault);
+        showDone = findViewById(R.id.show_done);
+        Button pick = findViewById(R.id.pick);
+        Button save = findViewById(R.id.save);
+
+        Prefs p = new Prefs(this);
+        tree = p.treeUri();
+        folder.setText(p.folder());
+        format.setText(p.dateFormat());
+        vault.setText(p.vaultName());
+        showDone.setChecked(p.showDone());
+        showVaultLabel();
+
+        pick.setOnClickListener(v -> {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            startActivityForResult(i, REQ_TREE);
+        });
+
+        save.setOnClickListener(v -> saveAndTest());
+    }
+
+    private void showVaultLabel() {
+        if (tree == null) {
+            vaultLabel.setText("Nog geen map gekozen");
+            return;
+        }
+        final Uri t = tree;
+        Background.run(() -> {
+            String name = NoteRepository.displayName(getApplicationContext(), t);
+            runOnUiThread(() -> vaultLabel.setText(name.isEmpty() ? t.getLastPathSegment() : "Gekozen map: " + name));
+        });
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_TREE || resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        Uri u = data.getData();
+        try {
+            getContentResolver().takePersistableUriPermission(u,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        } catch (SecurityException e) {
+            status.setText("Kon geen blijvende toegang krijgen tot die map. Probeer een andere map.");
+            return;
+        }
+        tree = u;
+        final Uri t = u;
+        Background.run(() -> {
+            String name = NoteRepository.displayName(getApplicationContext(), t);
+            runOnUiThread(() -> {
+                vaultLabel.setText("Gekozen map: " + name);
+                String cur = vault.getText().toString().trim();
+                if (cur.isEmpty() || cur.equals(autoVaultName)) {
+                    vault.setText(name);
+                    autoVaultName = name;
+                }
+            });
+        });
+    }
+
+    private void saveAndTest() {
+        new Prefs(this).save(tree,
+                folder.getText().toString().trim(),
+                format.getText().toString().trim(),
+                vault.getText().toString().trim(),
+                showDone.isChecked());
+
+        // Oude, niet meer gebruikte maptoegang vrijgeven
+        for (UriPermission up : getContentResolver().getPersistedUriPermissions()) {
+            if (tree != null && !up.getUri().equals(tree)) {
+                try {
+                    getContentResolver().releasePersistableUriPermission(up.getUri(),
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                } catch (SecurityException ignored) {
+                }
+            }
+        }
+
+        status.setText("Bezig met testen...");
+        Background.run(() -> {
+            NoteRepository.Snapshot s = NoteRepository.load(getApplicationContext());
+            WidgetUpdater.updateAll(getApplicationContext());
+            String msg;
+            switch (s.status) {
+                case NOT_CONFIGURED:
+                    msg = "Kies eerst de map van je vault.";
+                    break;
+                case NO_ACCESS:
+                    msg = "Geen toegang meer tot de map. Kies ze opnieuw.";
+                    break;
+                case NO_NOTE:
+                    msg = "Opgeslagen. De vault is gevonden, maar er is nog geen note \"" + s.relPath
+                            + "\". Maak de daily note van vandaag aan in Obsidian, of controleer de map en het datumformaat.";
+                    break;
+                case ERROR:
+                    msg = "Fout bij het lezen: " + s.error;
+                    break;
+                default:
+                    msg = "✓ Gevonden: " + s.relPath + " - " + s.tasks.size()
+                            + (s.tasks.size() == 1 ? " taak." : " taken.")
+                            + "\nDe widget is bijgewerkt.";
+            }
+            final String m = msg;
+            final boolean ok = s.status == NoteRepository.Status.OK || s.status == NoteRepository.Status.NO_NOTE;
+            runOnUiThread(() -> {
+                status.setText(m);
+                if (ok && widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                    Intent result = new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
+                    setResult(RESULT_OK, result);
+                    finish();
+                }
+            });
+        });
+    }
+}
