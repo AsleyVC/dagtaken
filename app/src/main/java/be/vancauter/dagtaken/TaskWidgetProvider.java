@@ -10,6 +10,7 @@ import android.util.Log;
 public class TaskWidgetProvider extends AppWidgetProvider {
     static final String ACTION_TOGGLE = "be.vancauter.dagtaken.TOGGLE";
     static final String ACTION_REFRESH = "be.vancauter.dagtaken.REFRESH";
+    static final String ACTION_POLL = "be.vancauter.dagtaken.POLL";
     static final String EXTRA_PATH = "path";
     static final String EXTRA_LINE = "line";
     static final String EXTRA_TEXT = "text";
@@ -17,6 +18,18 @@ public class TaskWidgetProvider extends AppWidgetProvider {
     @Override
     public void onReceive(Context context, Intent intent) {
         final String action = intent.getAction();
+        if (ACTION_POLL.equals(action)) {
+            final PendingResult pr = goAsync();
+            final Context app = context.getApplicationContext();
+            Background.run(() -> {
+                try {
+                    WidgetUpdater.updateAll(app, "controle om de 30 seconden");
+                } finally {
+                    pr.finish();
+                }
+            });
+            return;
+        }
         if (ACTION_TOGGLE.equals(action) || ACTION_REFRESH.equals(action)) {
             final PendingResult pr = goAsync();
             final Context app = context.getApplicationContext();

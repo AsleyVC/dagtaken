@@ -11,7 +11,7 @@ public class ChangeJobService extends JobService {
         final Context app = getApplicationContext();
         Background.run(() -> {
             try {
-                WidgetUpdater.updateAll(app);
+                WidgetUpdater.updateAll(app, "bestandswijziging (meteen)");
             } finally {
                 jobFinished(params, false);
                 // Een job op wijzigingen loopt maar één keer: meteen opnieuw inplannen.

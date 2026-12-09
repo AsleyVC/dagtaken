@@ -27,6 +27,7 @@ public class MainActivity extends Activity {
     private EditText vault;
     private CheckBox showDone;
     private RadioGroup theme;
+    private TextView lastChange;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,6 +57,7 @@ public class MainActivity extends Activity {
         theme = findViewById(R.id.theme);
         int t = p.theme();
         theme.check(t == Prefs.THEME_DARK ? R.id.theme_dark : t == Prefs.THEME_LIGHT ? R.id.theme_light : R.id.theme_auto);
+        lastChange = findViewById(R.id.last_change);
         showVaultLabel();
 
         pick.setOnClickListener(v -> {
@@ -67,6 +69,14 @@ public class MainActivity extends Activity {
         });
 
         save.setOnClickListener(v -> saveAndTest());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        String lc = new Prefs(this).lastChange();
+        lastChange.setText(lc.isEmpty() ? "Laatste wijziging opgepikt: nog geen"
+                : "Laatste wijziging opgepikt: " + lc);
     }
 
     private void showVaultLabel() {

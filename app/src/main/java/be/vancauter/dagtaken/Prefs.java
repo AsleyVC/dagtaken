@@ -48,6 +48,14 @@ final class Prefs {
         sp.edit().putInt("theme", theme).apply();
     }
 
+    String lastChange() {
+        return sp.getString("lastChange", "");
+    }
+
+    void saveLastChange(String s) {
+        sp.edit().putString("lastChange", s).apply();
+    }
+
     void save(Uri tree, String folder, String format, String vault, boolean showDone) {
         SharedPreferences.Editor e = sp.edit();
         if (tree != null) e.putString("tree", tree.toString());

@@ -23,13 +23,33 @@ final class WidgetUpdater {
 
     private WidgetUpdater() {}
 
+    private static volatile String lastSignature = null;
+
+    /** Altijd opnieuw tekenen (vernieuwknop, afvinken, instellingen gewijzigd). */
     static void updateAll(Context ctx) {
+        updateAll(ctx, null);
+    }
+
+    /**
+     * @param source null = altijd opnieuw tekenen; anders alleen als de note veranderd is,
+     *               en dan wordt bewaard hoe de wijziging binnenkwam.
+     */
+    static void updateAll(Context ctx, String source) {
         try {
             AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
             int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, TaskWidgetProvider.class));
             Scheduler.ensure(ctx);
             if (ids == null || ids.length == 0) return;
             NoteRepository.Snapshot snap = NoteRepository.load(ctx);
+            String sig = snap.status + "|" + snap.relPath + "|" + snap.hash;
+            if (source != null) {
+                if (sig.equals(lastSignature)) return; // niets veranderd
+                if (lastSignature != null) {
+                    String time = java.time.LocalTime.now().withNano(0).toString();
+                    new Prefs(ctx).saveLastChange(time + " - " + source);
+                }
+            }
+            lastSignature = sig;
             for (int id : ids) {
                 mgr.updateAppWidget(id, build(ctx, snap));
             }

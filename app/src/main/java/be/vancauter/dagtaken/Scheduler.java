@@ -7,6 +7,7 @@ import android.app.job.JobScheduler;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.provider.MediaStore;
 
 import java.time.LocalDate;
@@ -25,6 +26,23 @@ final class Scheduler {
     static void ensure(Context ctx) {
         scheduleContentJob(ctx, false);
         scheduleMidnight(ctx);
+        schedulePoll(ctx);
+    }
+
+    /**
+     * Lichte controle om de 30 seconden. Dit alarm maakt de telefoon niet wakker:
+     * met het scherm uit gebeurt er niets, tot je het scherm weer aanzet.
+     */
+    static void schedulePoll(Context ctx) {
+        AlarmManager am = ctx.getSystemService(AlarmManager.class);
+        if (am == null) return;
+        am.setWindow(AlarmManager.RTC, System.currentTimeMillis() + 30_000L, 10_000L, pollIntent(ctx));
+    }
+
+    private static PendingIntent pollIntent(Context ctx) {
+        Intent i = new Intent(ctx, TaskWidgetProvider.class).setAction(TaskWidgetProvider.ACTION_POLL);
+        return PendingIntent.getBroadcast(ctx, 21, i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     static void scheduleContentJob(Context ctx, boolean force) {
@@ -32,6 +50,9 @@ final class Scheduler {
         if (js == null) return;
         if (!force && js.getPendingJob(JOB_ID) != null) return;
         JobInfo job = new JobInfo.Builder(JOB_ID, new ComponentName(ctx, ChangeJobService.class))
+                .addTriggerContentUri(new JobInfo.TriggerContentUri(
+                        Uri.parse("content://media/"),
+                        JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS))
                 .addTriggerContentUri(new JobInfo.TriggerContentUri(
                         MediaStore.Files.getContentUri("external"),
                         JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS))
@@ -53,7 +74,10 @@ final class Scheduler {
         JobScheduler js = ctx.getSystemService(JobScheduler.class);
         if (js != null) js.cancel(JOB_ID);
         AlarmManager am = ctx.getSystemService(AlarmManager.class);
-        if (am != null) am.cancel(refreshIntent(ctx));
+        if (am != null) {
+            am.cancel(refreshIntent(ctx));
+            am.cancel(pollIntent(ctx));
+        }
     }
 
     private static PendingIntent refreshIntent(Context ctx) {

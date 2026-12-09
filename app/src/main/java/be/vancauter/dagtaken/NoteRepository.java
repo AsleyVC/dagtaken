@@ -56,6 +56,7 @@ final class NoteRepository {
         Status status;
         String relPath;
         String error;
+        int hash;
         List<Task> tasks = new ArrayList<>();
     }
 
@@ -96,7 +97,9 @@ final class NoteRepository {
                 s.status = Status.NO_NOTE;
                 return s;
             }
-            s.tasks = parse(read(ctx, doc));
+            String content = read(ctx, doc);
+            s.hash = content.hashCode();
+            s.tasks = parse(content);
             s.status = Status.OK;
         } catch (FileNotFoundException e) {
             s.status = Status.NO_NOTE;
