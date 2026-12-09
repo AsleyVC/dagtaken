@@ -30,13 +30,13 @@ final class Scheduler {
     }
 
     /**
-     * Lichte controle om de 30 seconden. Dit alarm maakt de telefoon niet wakker:
+     * Lichte controle om de 15 seconden. Dit alarm maakt de telefoon niet wakker:
      * met het scherm uit gebeurt er niets, tot je het scherm weer aanzet.
      */
     static void schedulePoll(Context ctx) {
         AlarmManager am = ctx.getSystemService(AlarmManager.class);
         if (am == null) return;
-        am.setWindow(AlarmManager.RTC, System.currentTimeMillis() + 30_000L, 10_000L, pollIntent(ctx));
+        am.setWindow(AlarmManager.RTC, System.currentTimeMillis() + 15_000L, 5_000L, pollIntent(ctx));
     }
 
     private static PendingIntent pollIntent(Context ctx) {

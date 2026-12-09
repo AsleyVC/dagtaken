@@ -6,6 +6,9 @@ import android.content.Intent;
 import android.content.UriPermission;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.provider.Settings;
+import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -28,6 +31,8 @@ public class MainActivity extends Activity {
     private CheckBox showDone;
     private RadioGroup theme;
     private TextView lastChange;
+    private TextView batteryStatus;
+    private Button battery;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,6 +63,18 @@ public class MainActivity extends Activity {
         int t = p.theme();
         theme.check(t == Prefs.THEME_DARK ? R.id.theme_dark : t == Prefs.THEME_LIGHT ? R.id.theme_light : R.id.theme_auto);
         lastChange = findViewById(R.id.last_change);
+        batteryStatus = findViewById(R.id.battery_status);
+        battery = findViewById(R.id.battery);
+        battery.setOnClickListener(v -> {
+            try {
+                Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:" + getPackageName()));
+                startActivity(i);
+            } catch (Exception e) {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + getPackageName())));
+            }
+        });
         showVaultLabel();
 
         pick.setOnClickListener(v -> {
@@ -77,6 +94,14 @@ public class MainActivity extends Activity {
         String lc = new Prefs(this).lastChange();
         lastChange.setText(lc.isEmpty() ? "Laatste wijziging opgepikt: nog geen"
                 : "Laatste wijziging opgepikt: " + lc);
+
+        PowerManager pm = getSystemService(PowerManager.class);
+        boolean free = pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
+        batteryStatus.setText(free
+                ? "\u2713 De widget mag op de achtergrond bijwerken."
+                : "De widget mag nu niet vaak genoeg bijwerken op de achtergrond. Tik hieronder en kies Toestaan.");
+        battery.setVisibility(free ? View.GONE : View.VISIBLE);
+        if (free) Scheduler.ensure(this);
     }
 
     private void showVaultLabel() {

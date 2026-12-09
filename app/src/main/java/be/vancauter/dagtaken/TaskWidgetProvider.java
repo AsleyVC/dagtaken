@@ -23,7 +23,7 @@ public class TaskWidgetProvider extends AppWidgetProvider {
             final Context app = context.getApplicationContext();
             Background.run(() -> {
                 try {
-                    WidgetUpdater.updateAll(app, "controle om de 30 seconden");
+                    WidgetUpdater.updateAll(app, "controle om de 15 seconden");
                 } finally {
                     pr.finish();
                 }

@@ -123,6 +123,22 @@
             android:textSize="15sp" />
 
         <TextView
+            style="@style/Label"
+            android:text="6. Automatisch bijwerken" />
+
+        <TextView
+            android:id="@+id/battery_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/battery"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Achtergrondbeperking uitzetten" />
+
+        <TextView
             android:id="@+id/last_change"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
