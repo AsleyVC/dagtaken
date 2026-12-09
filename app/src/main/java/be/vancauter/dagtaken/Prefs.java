@@ -36,6 +36,18 @@ final class Prefs {
         return sp.getBoolean("showDone", true);
     }
 
+    static final int THEME_AUTO = 0;
+    static final int THEME_LIGHT = 1;
+    static final int THEME_DARK = 2;
+
+    int theme() {
+        return sp.getInt("theme", THEME_AUTO);
+    }
+
+    void saveTheme(int theme) {
+        sp.edit().putInt("theme", theme).apply();
+    }
+
     void save(Uri tree, String folder, String format, String vault, boolean showDone) {
         SharedPreferences.Editor e = sp.edit();
         if (tree != null) e.putString("tree", tree.toString());

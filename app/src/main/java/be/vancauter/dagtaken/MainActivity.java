@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 
 /** Instellingenscherm: vault-map kiezen, map en datumformaat van de daily notes, testen. */
@@ -25,6 +26,7 @@ public class MainActivity extends Activity {
     private EditText format;
     private EditText vault;
     private CheckBox showDone;
+    private RadioGroup theme;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,6 +53,9 @@ public class MainActivity extends Activity {
         format.setText(p.dateFormat());
         vault.setText(p.vaultName());
         showDone.setChecked(p.showDone());
+        theme = findViewById(R.id.theme);
+        int t = p.theme();
+        theme.check(t == Prefs.THEME_DARK ? R.id.theme_dark : t == Prefs.THEME_LIGHT ? R.id.theme_light : R.id.theme_auto);
         showVaultLabel();
 
         pick.setOnClickListener(v -> {
@@ -109,6 +114,9 @@ public class MainActivity extends Activity {
                 format.getText().toString().trim(),
                 vault.getText().toString().trim(),
                 showDone.isChecked());
+        int checked = theme.getCheckedRadioButtonId();
+        new Prefs(this).saveTheme(checked == R.id.theme_dark ? Prefs.THEME_DARK
+                : checked == R.id.theme_light ? Prefs.THEME_LIGHT : Prefs.THEME_AUTO);
 
         // Oude, niet meer gebruikte maptoegang vrijgeven
         for (UriPermission up : getContentResolver().getPersistedUriPermissions()) {

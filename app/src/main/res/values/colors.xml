@@ -4,5 +4,14 @@
     <color name="widget_text">@android:color/system_neutral1_900</color>
     <color name="widget_text_secondary">@android:color/system_neutral2_700</color>
     <color name="widget_accent">@android:color/system_accent1_600</color>
+    <!-- Vaste kleuren voor als je licht of donker forceert -->
+    <color name="light_bg">@android:color/system_neutral1_50</color>
+    <color name="light_text">@android:color/system_neutral1_900</color>
+    <color name="light_text_secondary">@android:color/system_neutral2_700</color>
+    <color name="light_accent">@android:color/system_accent1_600</color>
+    <color name="dark_bg">@android:color/system_neutral1_900</color>
+    <color name="dark_text">@android:color/system_neutral1_50</color>
+    <color name="dark_text_secondary">@android:color/system_neutral2_200</color>
+    <color name="dark_accent">@android:color/system_accent1_200</color>
     <color name="launcher_bg">#6C4FD8</color>
 </resources>

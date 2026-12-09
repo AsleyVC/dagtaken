@@ -43,6 +43,22 @@ final class WidgetUpdater {
         String pkg = ctx.getPackageName();
         RemoteViews rv = new RemoteViews(pkg, R.layout.widget);
 
+        // Kleuren: automatisch volgen de layouts zelf de telefoon; anders vaste licht/donker-kleuren.
+        int theme = prefs.theme();
+        boolean forced = theme != Prefs.THEME_AUTO;
+        boolean dark = theme == Prefs.THEME_DARK;
+        int cText = ctx.getColor(dark ? R.color.dark_text : R.color.light_text);
+        int cSecondary = ctx.getColor(dark ? R.color.dark_text_secondary : R.color.light_text_secondary);
+        int cAccent = ctx.getColor(dark ? R.color.dark_accent : R.color.light_accent);
+        if (forced) {
+            rv.setInt(android.R.id.background, "setBackgroundResource",
+                    dark ? R.drawable.widget_bg_dark : R.drawable.widget_bg_light);
+            rv.setTextColor(R.id.title, cText);
+            rv.setTextColor(R.id.count, cSecondary);
+            rv.setTextColor(R.id.empty, cSecondary);
+            rv.setInt(R.id.refresh, "setColorFilter", cSecondary);
+        }
+
         // Kop: datum + teller
         String date = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM", NL));
         rv.setTextViewText(R.id.title, date.substring(0, 1).toUpperCase(NL) + date.substring(1));
@@ -108,6 +124,10 @@ final class WidgetUpdater {
                 label = ss;
             }
             item.setTextViewText(R.id.text, label);
+            if (forced) {
+                item.setTextColor(R.id.text, cText);
+                item.setInt(R.id.box, "setColorFilter", cAccent);
+            }
             item.setFloat(R.id.text, "setAlpha", struck ? 0.5f : 1f);
             item.setFloat(R.id.box, "setAlpha", struck ? 0.6f : 1f);
             item.setViewPadding(R.id.row, Math.round(t.level * 18 * density), padV, 0, padV);
