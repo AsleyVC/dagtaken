@@ -2,9 +2,15 @@
 <!-- Extra's voor de app "Dagtaken Memo": microfoon, spraakherkenning en de snelkoppeling. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Zelf luisteren, zodat het ook op het vergrendelscherm werkt. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <queries>
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
     </queries>
 
@@ -19,8 +25,11 @@
             android:name=".VoiceCaptureActivity"
             android:excludeFromRecents="true"
             android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|uiMode"
             android:label="Memo inspreken"
+            android:showWhenLocked="true"
             android:taskAffinity=""
+            android:turnScreenOn="true"
             android:theme="@style/Onzichtbaar" />
 
         <receiver

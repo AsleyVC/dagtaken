@@ -64,6 +64,9 @@ public class MainActivity extends Activity {
         if (!BuildConfig.MEMO) {
             memos.setVisibility(View.GONE);
             findViewById(R.id.memos_label).setVisibility(View.GONE);
+        } else if (checkSelfPermission("android.permission.RECORD_AUDIO") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            // Meteen vragen, zodat het later ook op het vergrendelscherm meteen werkt.
+            requestPermissions(new String[]{"android.permission.RECORD_AUDIO"}, 7);
         }
         showDone.setChecked(p.showDone());
         theme = findViewById(R.id.theme);

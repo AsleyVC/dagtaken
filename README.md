@@ -17,7 +17,7 @@ Er zijn twee apps, uit dezelfde code, die je naast elkaar kunt installeren:
 ## Instellen
 1. Open de app Dagtaken en kies de map van je vault (de map die Obsidian gebruikt).
 2. Vul de map van de daily notes in (standaard `Daily note`) en het datumformaat (standaard `YYYY-MM-DD`).
-3. Dagtaken Memo: kies eventueel een andere notitie voor voice memos (standaard `Voice memos.md`; mag ook in een map, bv. `Notities/Voice memos.md`).
+3. Dagtaken Memo: geef de app toegang tot de microfoon (wordt gevraagd bij het openen), zodat inspreken ook op het vergrendelscherm werkt. Kies eventueel een andere notitie voor voice memos (standaard `Voice memos.md`; mag ook in een map, bv. `Notities/Voice memos.md`).
 4. Tik op "Opslaan en testen".
 5. Voeg de widget toe: lang drukken op het startscherm > Widgets > Dagtaken.
 
