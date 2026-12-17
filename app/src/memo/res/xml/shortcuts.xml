@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lang drukken op het app-pictogram > "Memo inspreken". Sleep die naar je startscherm voor een losse knop. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_mic"
+        android:shortcutId="inspreken"
+        android:shortcutLongLabel="@string/shortcut_voice_long"
+        android:shortcutShortLabel="@string/shortcut_voice">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="be.vancauter.dagtaken.VoiceCaptureActivity"
+            android:targetPackage="be.vancauter.dagtaken.memo" />
+    </shortcut>
+</shortcuts>

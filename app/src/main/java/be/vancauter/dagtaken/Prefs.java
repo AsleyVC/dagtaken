@@ -8,6 +8,7 @@ import android.net.Uri;
 final class Prefs {
     static final String DEFAULT_FOLDER = "Daily note";
     static final String DEFAULT_FORMAT = "YYYY-MM-DD";
+    static final String DEFAULT_MEMOS = "Voice memos.md";
 
     private final SharedPreferences sp;
 
@@ -26,6 +27,11 @@ final class Prefs {
 
     String dateFormat() {
         return sp.getString("format", DEFAULT_FORMAT);
+    }
+
+    /** Notitie (binnen de vault) waar ingesproken voice memos in terechtkomen. */
+    String memos() {
+        return sp.getString("memos", DEFAULT_MEMOS);
     }
 
     String vaultName() {
@@ -56,12 +62,13 @@ final class Prefs {
         sp.edit().putString("lastChange", s).apply();
     }
 
-    void save(Uri tree, String folder, String format, String vault, boolean showDone) {
+    void save(Uri tree, String folder, String format, String vault, String memos, boolean showDone) {
         SharedPreferences.Editor e = sp.edit();
         if (tree != null) e.putString("tree", tree.toString());
         e.putString("folder", folder);
         e.putString("format", format);
         e.putString("vault", vault);
+        e.putString("memos", memos.isEmpty() ? DEFAULT_MEMOS : memos);
         e.putBoolean("showDone", showDone);
         e.apply();
     }

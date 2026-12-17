@@ -77,6 +77,7 @@ final class WidgetUpdater {
             rv.setTextColor(R.id.count, cSecondary);
             rv.setTextColor(R.id.empty, cSecondary);
             rv.setInt(R.id.refresh, "setColorFilter", cSecondary);
+            rv.setInt(R.id.mic, "setColorFilter", cSecondary);
         }
 
         // Kop: datum + teller
@@ -94,6 +95,13 @@ final class WidgetUpdater {
         // Vernieuwknop
         Intent refresh = new Intent(ctx, TaskWidgetProvider.class).setAction(TaskWidgetProvider.ACTION_REFRESH);
         rv.setOnClickPendingIntent(R.id.refresh, PendingIntent.getBroadcast(ctx, 10, refresh,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+
+        // Microfoon (alleen in Dagtaken Memo): voice memo inspreken naar een aparte notitie
+        rv.setViewVisibility(R.id.mic, BuildConfig.MEMO ? android.view.View.VISIBLE : android.view.View.GONE);
+        Intent voice = new Intent(ctx, VoiceCaptureActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        rv.setOnClickPendingIntent(R.id.mic, PendingIntent.getActivity(ctx, 13, voice,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         // Tik op de kop: note openen in Obsidian (of instellingen als nog niets ingesteld is)

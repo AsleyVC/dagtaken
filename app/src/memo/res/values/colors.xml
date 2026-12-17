@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ander kleurtje voor het pictogram, zodat je de twee apps uit elkaar houdt. -->
+<resources>
+    <color name="launcher_bg">#00897B</color>
+</resources>

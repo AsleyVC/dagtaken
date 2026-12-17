@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Teksten die in "Dagtaken Memo" anders zijn dan in de gewone Dagtaken. -->
+<resources>
+    <string name="app_name">Dagtaken Memo</string>
+    <string name="widget_description">Taken van vandaag om af te vinken, met een microfoon om memo\'s in te spreken</string>
+    <string name="howto">Widget toevoegen: druk lang op een lege plek op je startscherm, kies Widgets en zoek Dagtaken Memo.\n\nTik op een taak om ze af te vinken. Tik op de datum bovenaan om de note in Obsidian te openen. De pijl rechtsboven vernieuwt de lijst meteen. Met de microfoon spreek je een memo in: die komt als nieuw bolletje onderaan je notitie Voice memos.\n\nWil je een losse knop? Druk lang op het pictogram van Dagtaken Memo en sleep \"Memo inspreken\" naar je startscherm.\n\nLet op: wijzigingen van je laptop komen pas binnen als Obsidian op je telefoon gesynchroniseerd heeft.</string>
+    <string name="shortcut_voice">Inspreken</string>
+    <string name="shortcut_voice_long">Memo inspreken</string>
+</resources>

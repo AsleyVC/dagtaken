@@ -108,6 +108,18 @@
                 android:text="Altijd donker" />
         </RadioGroup>
 
+        <TextView
+            android:id="@+id/memos_label"
+            style="@style/Label"
+            android:text="6. Notitie voor voice memos (binnen de vault)" />
+
+        <EditText
+            android:id="@+id/memos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Voice memos.md"
+            android:inputType="text" />
+
         <Button
             android:id="@+id/save"
             android:layout_width="match_parent"
@@ -124,7 +136,7 @@
 
         <TextView
             style="@style/Label"
-            android:text="6. Automatisch bijwerken" />
+            android:text="7. Automatisch bijwerken" />
 
         <TextView
             android:id="@+id/battery_status"

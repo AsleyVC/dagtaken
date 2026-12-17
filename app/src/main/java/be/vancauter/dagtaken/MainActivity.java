@@ -28,6 +28,7 @@ public class MainActivity extends Activity {
     private EditText folder;
     private EditText format;
     private EditText vault;
+    private EditText memos;
     private CheckBox showDone;
     private RadioGroup theme;
     private TextView lastChange;
@@ -49,6 +50,7 @@ public class MainActivity extends Activity {
         folder = findViewById(R.id.folder);
         format = findViewById(R.id.format);
         vault = findViewById(R.id.vault);
+        memos = findViewById(R.id.memos);
         showDone = findViewById(R.id.show_done);
         Button pick = findViewById(R.id.pick);
         Button save = findViewById(R.id.save);
@@ -58,6 +60,11 @@ public class MainActivity extends Activity {
         folder.setText(p.folder());
         format.setText(p.dateFormat());
         vault.setText(p.vaultName());
+        memos.setText(p.memos());
+        if (!BuildConfig.MEMO) {
+            memos.setVisibility(View.GONE);
+            findViewById(R.id.memos_label).setVisibility(View.GONE);
+        }
         showDone.setChecked(p.showDone());
         theme = findViewById(R.id.theme);
         int t = p.theme();
@@ -148,6 +155,7 @@ public class MainActivity extends Activity {
                 folder.getText().toString().trim(),
                 format.getText().toString().trim(),
                 vault.getText().toString().trim(),
+                memos.getText().toString().trim(),
                 showDone.isChecked());
         int checked = theme.getCheckedRadioButtonId();
         new Prefs(this).saveTheme(checked == R.id.theme_dark ? Prefs.THEME_DARK

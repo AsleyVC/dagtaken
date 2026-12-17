@@ -173,6 +173,68 @@ final class NoteRepository {
         return true;
     }
 
+    // ---------- Voice memos (ingesproken notities) ----------
+
+    static final class NotConfiguredException extends Exception {}
+
+    /** Pad van de voice-memos-notitie binnen de vault, altijd eindigend op ".md". */
+    static String memosPath(Prefs p) {
+        String path = trimSlashes(p.memos());
+        if (path.isEmpty()) path = Prefs.DEFAULT_MEMOS;
+        return path.toLowerCase(Locale.ROOT).endsWith(".md") ? path : path + ".md";
+    }
+
+    /**
+     * Zet "- tekst" als nieuw bolletje onderaan de voice-memos-notitie.
+     * Bestaat de notitie (of haar map) nog niet, dan wordt ze aangemaakt.
+     * @return het pad van de notitie binnen de vault
+     */
+    static String appendToMemos(Context ctx, String text) throws IOException, NotConfiguredException {
+        Prefs p = new Prefs(ctx);
+        Uri tree = p.treeUri();
+        if (tree == null || !hasPermission(ctx, tree)) throw new NotConfiguredException();
+
+        String clean = text.replaceAll("\\s+", " ").trim();
+        if (clean.isEmpty()) return memosPath(p);
+        clean = clean.substring(0, 1).toUpperCase(Locale.getDefault()) + clean.substring(1);
+
+        String relPath = memosPath(p);
+        Uri doc = resolve(ctx, tree, relPath);
+        String content = "";
+        if (doc == null) {
+            doc = create(ctx, tree, relPath);
+        } else {
+            content = read(ctx, doc);
+        }
+        if (!content.isEmpty() && !content.endsWith("\n")) content += "\n";
+        write(ctx, doc, content + "- " + clean + "\n");
+        return relPath;
+    }
+
+    /** Maakt een leeg bestand aan op relPath, met de nodige mappen erbij. */
+    private static Uri create(Context ctx, Uri tree, String relPath) throws IOException {
+        String[] parts = relPath.split("/");
+        String docId = DocumentsContract.getTreeDocumentId(tree);
+        for (int i = 0; i < parts.length; i++) {
+            String part = parts[i];
+            if (part.isEmpty()) continue;
+            boolean last = i == parts.length - 1;
+            String existing = findChild(ctx, tree, docId, part);
+            if (existing != null && !last) {
+                docId = existing;
+                continue;
+            }
+            Uri parent = DocumentsContract.buildDocumentUriUsingTree(tree, docId);
+            // "application/octet-stream" zodat Android de naam niet aanpast (geen "Voice memos.md.txt").
+            String mime = last ? "application/octet-stream" : Document.MIME_TYPE_DIR;
+            Uri made = DocumentsContract.createDocument(ctx.getContentResolver(), parent, mime, part);
+            if (made == null) throw new IOException("Kon " + part + " niet aanmaken");
+            if (last) return made;
+            docId = DocumentsContract.getDocumentId(made);
+        }
+        throw new IOException("Ongeldig pad: " + relPath);
+    }
+
     private static String taskText(String line) {
         Matcher m = TASK.matcher(stripCr(line));
         if (!m.matches()) return null;

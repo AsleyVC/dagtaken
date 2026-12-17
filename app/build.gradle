@@ -26,6 +26,24 @@ android {
         }
     }
 
+    buildFeatures {
+        buildConfig true
+    }
+
+    // Twee apps uit dezelfde code: "Dagtaken" (zonder microfoon) en "Dagtaken Memo" (met microfoon).
+    flavorDimensions 'versie'
+    productFlavors {
+        gewoon {
+            dimension 'versie'
+            buildConfigField 'boolean', 'MEMO', 'false'
+        }
+        memo {
+            dimension 'versie'
+            applicationIdSuffix '.memo'
+            buildConfigField 'boolean', 'MEMO', 'true'
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false

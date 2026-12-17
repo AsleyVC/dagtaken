@@ -26,13 +26,17 @@ jobs:
       - name: APK bouwen
         run: gradle :app:assembleRelease --no-daemon --stacktrace
 
-      - name: APK klaarzetten
-        run: cp app/build/outputs/apk/release/app-release.apk Dagtaken.apk
+      - name: APK's klaarzetten
+        run: |
+          cp app/build/outputs/apk/gewoon/release/app-gewoon-release.apk Dagtaken.apk
+          cp app/build/outputs/apk/memo/release/app-memo-release.apk Dagtaken-Memo.apk
 
       - name: Release maken
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Dagtaken 1.0.${{ github.run_number }}
-          files: Dagtaken.apk
+          files: |
+            Dagtaken.apk
+            Dagtaken-Memo.apk
           make_latest: true
