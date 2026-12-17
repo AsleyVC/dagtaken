@@ -98,11 +98,14 @@ final class WidgetUpdater {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         // Microfoon (alleen in Dagtaken Memo): voice memo inspreken naar een aparte notitie
+        // (VoiceCaptureActivity bestaat alleen in de Memo-app, daarom bij naam.)
         rv.setViewVisibility(R.id.mic, BuildConfig.MEMO ? android.view.View.VISIBLE : android.view.View.GONE);
-        Intent voice = new Intent(ctx, VoiceCaptureActivity.class)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        rv.setOnClickPendingIntent(R.id.mic, PendingIntent.getActivity(ctx, 13, voice,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        if (BuildConfig.MEMO) {
+            Intent voice = new Intent().setClassName(ctx, "be.vancauter.dagtaken.VoiceCaptureActivity")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            rv.setOnClickPendingIntent(R.id.mic, PendingIntent.getActivity(ctx, 13, voice,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        }
 
         // Tik op de kop: note openen in Obsidian (of instellingen als nog niets ingesteld is)
         PendingIntent openNote = openIntent(ctx, prefs, snap);
