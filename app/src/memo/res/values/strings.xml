@@ -6,4 +6,6 @@
     <string name="howto">Widget toevoegen: druk lang op een lege plek op je startscherm, kies Widgets en zoek Dagtaken Memo.\n\nTik op een taak om ze af te vinken. Tik op de datum bovenaan om de note in Obsidian te openen. De pijl rechtsboven vernieuwt de lijst meteen. Met de microfoon spreek je een memo in: die komt als nieuw bolletje onderaan je notitie Voice memos.\n\nWil je een losse knop? Druk lang op het pictogram van Dagtaken Memo en sleep \"Memo inspreken\" naar je startscherm.\n\nLet op: wijzigingen van je laptop komen pas binnen als Obsidian op je telefoon gesynchroniseerd heeft.</string>
     <string name="shortcut_voice">Inspreken</string>
     <string name="shortcut_voice_long">Memo inspreken</string>
+    <string name="mic_widget_label">Memo inspreken</string>
+    <string name="mic_widget_description">Eén grote microfoonknop om een memo in te spreken, ook op je vergrendelscherm</string>
 </resources>

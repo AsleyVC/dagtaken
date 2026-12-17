@@ -10,6 +10,7 @@ Er zijn twee apps, uit dezelfde code, die je naast elkaar kunt installeren:
 - Tik op de datum: opent de note in Obsidian.
 - Pijl rechtsboven: meteen vernieuwen.
 - Microfoon (alleen Dagtaken Memo): spreek een memo in. Die komt als bolletje (`- ...`) onderaan een aparte notitie (standaard `Voice memos.md` in de vault), los van je daily note. Lukt spreken niet, dan kun je het intypen.
+- Widget "Memo inspreken" (alleen Dagtaken Memo): enkel een grote microfoonknop, voor op je startscherm of je vergrendelscherm.
 - Losse knop (alleen Dagtaken Memo): lang drukken op het app-pictogram > "Memo inspreken" > naar het startscherm slepen.
 - Werkt vanzelf bij zodra het bestand op de telefoon verandert, en net na middernacht.
 

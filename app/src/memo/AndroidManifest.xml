@@ -22,5 +22,17 @@
             android:label="Memo inspreken"
             android:taskAffinity=""
             android:theme="@style/Onzichtbaar" />
+
+        <receiver
+            android:name=".MicWidgetProvider"
+            android:exported="true"
+            android:label="@string/mic_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/mic_widget_info" />
+        </receiver>
     </application>
 </manifest>
